@@ -7,147 +7,188 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <div class="background-shapes" aria-hidden="true">
-        <span class="shape leaf-one">🍃</span>
-        <span class="shape leaf-two">♻</span>
-        <span class="shape bubble-one"></span>
-        <span class="shape bubble-two"></span>
-    </div>
+    <nav class="topbar">
+        <div class="brand">
+            <img class="logo-mark" src="{{ url_for('static', filename='images/bago_logo.png') }}" alt="Waste Mo Lang logo">
+            <span>
+                <strong>Waste Mo Lang!</strong>
+                <small>Smart waste classifier</small>
+            </span>
+        </div>
+        <span class="project-badge">Student project</span>
+    </nav>
 
-    <main class="page-shell">
+    <main class="page">
         <header class="hero">
-            <div>
-                <p class="eyebrow">Smart Waste Sorting</p>
-                <h1>Waste Mo Lang!</h1>
-                <p class="hero-copy">
-                    Upload a waste photo and find the best bin for it in seconds.
-                </p>
-            </div>
-
-            <div class="hero-badge">
-                <span>97.17%</span>
-                <small>test accuracy</small>
-            </div>
+            <h1>What waste is this?</h1>
+            <p>Upload a photo and find out how to dispose of it properly.</p>
         </header>
 
-        <section class="dashboard" aria-label="Waste classifier workspace">
-            <article class="glass-card upload-card">
-                <div class="card-heading">
-                    <span class="card-icon">📷</span>
-                    <div>
-                        <h2>Upload Image</h2>
-                        <p>Drag and drop or choose a waste image.</p>
+        <section class="app-stack" aria-label="Waste classifier">
+            <form id="uploadForm" class="upload-form">
+                <div id="uploadArea" class="upload-area" role="button" tabindex="0">
+                    <input id="fileInput" type="file" accept="image/*">
+                    <div class="upload-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path d="M12 16V5m0 0 4 4m-4-4-4 4M5 19h14" />
+                        </svg>
                     </div>
+                    <p>Drop your waste image here</p>
+                    <small>or click to browse - JPG, PNG up to 10 MB</small>
+                    <button id="chooseButton" class="choose-button" type="button">Choose file</button>
                 </div>
 
-                <form id="uploadForm" class="upload-form">
-                    <label id="dropZone" class="drop-zone" for="fileInput">
-                        <input id="fileInput" type="file" accept="image/*">
-                        <span class="upload-symbol">+</span>
-                        <strong id="dropTitle">Drop image here</strong>
-                        <small>or click to browse JPG, PNG, BMP, WEBP</small>
-                    </label>
-
-                    <div id="previewWrap" class="preview-wrap is-empty">
-                        <img id="previewImage" alt="Selected waste preview">
-                        <div class="preview-placeholder">
-                            <span>🌱</span>
-                            <p>Preview appears here</p>
-                        </div>
+                <div id="previewCard" class="preview-card is-hidden">
+                    <img id="previewImage" alt="Selected waste image">
+                    <div class="file-details">
+                        <strong id="fileName">Selected image</strong>
+                        <small id="fileSize">0 KB</small>
                     </div>
-
-                    <p id="errorMessage" class="error-message" role="alert"></p>
-
-                    <button id="classifyBtn" class="primary-button" type="submit" disabled>
-                        Classify Waste
+                    <button id="classifyButton" class="classify-button" type="submit">Classify waste</button>
+                    <button id="removeButton" class="icon-button" type="button" aria-label="Remove image">
+                        <svg viewBox="0 0 24 24" width="16" height="16">
+                            <path d="M6 6l12 12M18 6 6 18" />
+                        </svg>
                     </button>
-                </form>
-            </article>
+                </div>
+            </form>
 
-            <article class="glass-card result-card">
-                <div class="card-heading">
-                    <span class="card-icon">✨</span>
+            <div id="loadingCard" class="loading-card is-hidden">
+                <span class="spinner" aria-hidden="true"></span>
+                <p>Analyzing your image...</p>
+            </div>
+
+            <div id="errorCard" class="error-card is-hidden">
+                <span class="alert-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v6m0 4h.01" />
+                    </svg>
+                </span>
+                <p id="errorText">Couldn't process that image. Try a clearer photo.</p>
+            </div>
+
+            <article id="resultCard" class="result-card is-hidden">
+                <div class="result-top">
                     <div>
-                        <h2>Result</h2>
-                        <p>Category and confidence will appear here.</p>
+                        <p class="result-label">Classified as</p>
+                        <h2 id="resultName">Plastic bottle</h2>
                     </div>
+                    <span id="confidencePill" class="confidence-pill">94% confident</span>
                 </div>
 
-                <div id="idleState" class="state-box idle-state">
-                    <span>♻</span>
-                    <h3>Ready when you are</h3>
-                    <p>Choose an image, then press Classify Waste.</p>
+                <div class="confidence-track" aria-hidden="true">
+                    <span id="confidenceFill"></span>
                 </div>
 
-                <div id="loadingState" class="state-box loading-state hidden">
-                    <div class="loader"></div>
-                    <h3>Sorting smartly...</h3>
-                    <p>Checking the image and matching it to the right category.</p>
-                </div>
+                <hr>
 
-                <div id="resultState" class="state-box result-state hidden">
-                    <div id="resultBadge" class="result-badge">🍃</div>
-                    <p class="result-label">Predicted Class</p>
-                    <h3 id="predictionName">Plastic Bottle</h3>
-                    <p id="friendlyMessage" class="friendly-message"></p>
-
-                    <div class="confidence-panel">
-                        <div>
-                            <span>Confidence</span>
-                            <strong id="confidenceText">0%</strong>
-                        </div>
-                        <div class="confidence-track">
-                            <span id="confidenceBar"></span>
-                        </div>
-                    </div>
-
-                    <button id="okBtn" class="ok-button" type="button">OK</button>
-                </div>
+                <p id="tipText" class="tip-text">Rinse it out and toss it in your recycling bin.</p>
+                <button id="resetButton" class="ghost-button" type="button">Classify another</button>
             </article>
-        </section>
 
-        <section class="bins-section" aria-label="Waste bins">
-            <div class="section-heading">
-                <h2>Colorful Sorting Bins</h2>
-                <p>The correct bin lights up after prediction.</p>
-            </div>
+            <section class="bins-section" aria-label="Waste categories">
+                <p class="section-label">Waste categories</p>
+                <div class="bins-grid">
+                    <article class="bin-card bin-plastic" data-bin="plastic_bottle">
+                        <div class="trash-bin" aria-hidden="true">
+                            <span class="bin-handle"></span>
+                            <span class="bin-lid"></span>
+                            <span class="bin-body">
+                                <svg viewBox="0 0 44 44">
+                                    <path d="M14 18a9 9 0 0 1 15-6l2 2" />
+                                    <path d="M31 8v6h-6" />
+                                    <path d="M30 26a9 9 0 0 1-15 6l-2-2" />
+                                    <path d="M13 36v-6h6" />
+                                </svg>
+                            </span>
+                        </div>
+                        <p>Plastic bottle</p>
+                    </article>
 
-            <div class="bins-grid">
-                <div class="bin paper-cardboard" data-bin="paper_cardboard">
-                    <div class="bin-lid"></div>
-                    <div class="bin-body"><span>📄</span></div>
-                    <strong>Paper/Cardboard</strong>
+                    <article class="bin-card bin-carton" data-bin="carton_brick">
+                        <div class="trash-bin" aria-hidden="true">
+                            <span class="bin-handle"></span>
+                            <span class="bin-lid"></span>
+                            <span class="bin-body">
+                                <svg viewBox="0 0 44 44">
+                                    <path d="M14 18a9 9 0 0 1 15-6l2 2" />
+                                    <path d="M31 8v6h-6" />
+                                    <path d="M30 26a9 9 0 0 1-15 6l-2-2" />
+                                    <path d="M13 36v-6h6" />
+                                </svg>
+                            </span>
+                        </div>
+                        <p>Carton brick</p>
+                    </article>
+
+                    <article class="bin-card bin-metal" data-bin="metal_packaging">
+                        <div class="trash-bin" aria-hidden="true">
+                            <span class="bin-handle"></span>
+                            <span class="bin-lid"></span>
+                            <span class="bin-body">
+                                <svg viewBox="0 0 44 44">
+                                    <path d="M14 18a9 9 0 0 1 15-6l2 2" />
+                                    <path d="M31 8v6h-6" />
+                                    <path d="M30 26a9 9 0 0 1-15 6l-2-2" />
+                                    <path d="M13 36v-6h6" />
+                                </svg>
+                            </span>
+                        </div>
+                        <p>Metal packaging</p>
+                    </article>
+
+                    <article class="bin-card bin-household" data-bin="household_waste">
+                        <div class="trash-bin" aria-hidden="true">
+                            <span class="bin-handle"></span>
+                            <span class="bin-lid"></span>
+                            <span class="bin-body">
+                                <svg viewBox="0 0 44 44">
+                                    <path d="M14 18a9 9 0 0 1 15-6l2 2" />
+                                    <path d="M31 8v6h-6" />
+                                    <path d="M30 26a9 9 0 0 1-15 6l-2-2" />
+                                    <path d="M13 36v-6h6" />
+                                </svg>
+                            </span>
+                        </div>
+                        <p>Household waste</p>
+                    </article>
+
+                    <article class="bin-card bin-paper" data-bin="paper_cardboard">
+                        <div class="trash-bin" aria-hidden="true">
+                            <span class="bin-handle"></span>
+                            <span class="bin-lid"></span>
+                            <span class="bin-body">
+                                <svg viewBox="0 0 44 44">
+                                    <path d="M14 18a9 9 0 0 1 15-6l2 2" />
+                                    <path d="M31 8v6h-6" />
+                                    <path d="M30 26a9 9 0 0 1-15 6l-2-2" />
+                                    <path d="M13 36v-6h6" />
+                                </svg>
+                            </span>
+                        </div>
+                        <p>Paper/cardboard</p>
+                    </article>
+
+                    <article class="bin-card bin-glass" data-bin="glass">
+                        <div class="trash-bin" aria-hidden="true">
+                            <span class="bin-handle"></span>
+                            <span class="bin-lid"></span>
+                            <span class="bin-body">
+                                <svg viewBox="0 0 44 44">
+                                    <path d="M14 18a9 9 0 0 1 15-6l2 2" />
+                                    <path d="M31 8v6h-6" />
+                                    <path d="M30 26a9 9 0 0 1-15 6l-2-2" />
+                                    <path d="M13 36v-6h6" />
+                                </svg>
+                            </span>
+                        </div>
+                        <p>Glass</p>
+                    </article>
                 </div>
-                <div class="bin carton-brick" data-bin="carton_brick">
-                    <div class="bin-lid"></div>
-                    <div class="bin-body"><span>🥤</span></div>
-                    <strong>Carton Brick</strong>
-                </div>
-                <div class="bin glass" data-bin="glass">
-                    <div class="bin-lid"></div>
-                    <div class="bin-body"><span>🍾</span></div>
-                    <strong>Glass</strong>
-                </div>
-                <div class="bin household-waste" data-bin="household_waste">
-                    <div class="bin-lid"></div>
-                    <div class="bin-body"><span>🗑</span></div>
-                    <strong>Household Waste</strong>
-                </div>
-                <div class="bin metal-packaging" data-bin="metal_packaging">
-                    <div class="bin-lid"></div>
-                    <div class="bin-body"><span>🥫</span></div>
-                    <strong>Metal Packaging</strong>
-                </div>
-                <div class="bin plastic-bottle" data-bin="plastic_bottle">
-                    <div class="bin-lid"></div>
-                    <div class="bin-body"><span>🧴</span></div>
-                    <strong>Plastic Bottle</strong>
-                </div>
-            </div>
+            </section>
         </section>
     </main>
-
-    <div id="flyCard" class="fly-card" aria-hidden="true"></div>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
