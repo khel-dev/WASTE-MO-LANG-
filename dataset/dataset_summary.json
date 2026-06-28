@@ -1,0 +1,43 @@
+{
+  "source_root": "C:\\Users\\Queljayver\\Desktop\\WASTE CLASSIFIER -CNN\\dataset\\1024+",
+  "seed": 42,
+  "image_size": [
+    224,
+    224
+  ],
+  "source_counts": {
+    "plastic_bottle": 1474,
+    "carton_brick": 1064,
+    "metal_packaging": 1242,
+    "household_waste": 1060,
+    "paper_cardboard": 1090,
+    "glass": 1260
+  },
+  "balanced_samples_per_class": 1060,
+  "splits": {
+    "train": {
+      "carton_brick": 848,
+      "glass": 848,
+      "household_waste": 848,
+      "metal_packaging": 848,
+      "paper_cardboard": 848,
+      "plastic_bottle": 848
+    },
+    "validation": {
+      "carton_brick": 106,
+      "glass": 106,
+      "household_waste": 106,
+      "metal_packaging": 106,
+      "paper_cardboard": 106,
+      "plastic_bottle": 106
+    },
+    "test": {
+      "carton_brick": 106,
+      "glass": 106,
+      "household_waste": 106,
+      "metal_packaging": 106,
+      "paper_cardboard": 106,
+      "plastic_bottle": 106
+    }
+  }
+}

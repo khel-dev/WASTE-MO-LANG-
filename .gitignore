@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+
+dataset/1024+/
+dataset/train/
+dataset/validation/
+dataset/test/
+
+static/uploads/
+
+.venv/
+venv/
+
+*.log

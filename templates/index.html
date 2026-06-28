@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="background-shapes" aria-hidden="true">
+        <span class="shape leaf-one">🍃</span>
+        <span class="shape leaf-two">♻</span>
+        <span class="shape bubble-one"></span>
+        <span class="shape bubble-two"></span>
+    </div>
+
+    <main class="page-shell">
+        <header class="hero">
+            <div>
+                <p class="eyebrow">AI Waste Sorting Assistant</p>
+                <h1>Waste Classifier</h1>
+                <p class="hero-copy">
+                    Upload a waste photo and let the trained CNN model find the best bin for it.
+                </p>
+            </div>
+
+            <div class="hero-badge">
+                <span>97.17%</span>
+                <small>test accuracy</small>
+            </div>
+        </header>
+
+        <section class="dashboard" aria-label="Waste classifier workspace">
+            <article class="glass-card upload-card">
+                <div class="card-heading">
+                    <span class="card-icon">📷</span>
+                    <div>
+                        <h2>Upload Image</h2>
+                        <p>Drag and drop or choose a waste image.</p>
+                    </div>
+                </div>
+
+                <form id="uploadForm" class="upload-form">
+                    <label id="dropZone" class="drop-zone" for="fileInput">
+                        <input id="fileInput" type="file" accept="image/*">
+                        <span class="upload-symbol">+</span>
+                        <strong id="dropTitle">Drop image here</strong>
+                        <small>or click to browse JPG, PNG, BMP, WEBP</small>
+                    </label>
+
+                    <div id="previewWrap" class="preview-wrap is-empty">
+                        <img id="previewImage" alt="Selected waste preview">
+                        <div class="preview-placeholder">
+                            <span>🌱</span>
+                            <p>Preview appears here</p>
+                        </div>
+                    </div>
+
+                    <p id="errorMessage" class="error-message" role="alert"></p>
+
+                    <button id="classifyBtn" class="primary-button" type="submit" disabled>
+                        Classify Waste
+                    </button>
+                </form>
+            </article>
+
+            <article class="glass-card result-card">
+                <div class="card-heading">
+                    <span class="card-icon">✨</span>
+                    <div>
+                        <h2>AI Result</h2>
+                        <p>Prediction and confidence will appear here.</p>
+                    </div>
+                </div>
+
+                <div id="idleState" class="state-box idle-state">
+                    <span>♻</span>
+                    <h3>Ready when you are</h3>
+                    <p>Choose an image, then press Classify Waste.</p>
+                </div>
+
+                <div id="loadingState" class="state-box loading-state hidden">
+                    <div class="loader"></div>
+                    <h3>Sorting smartly...</h3>
+                    <p>The model is checking colors, shapes, and texture.</p>
+                </div>
+
+                <div id="resultState" class="state-box result-state hidden">
+                    <div id="resultBadge" class="result-badge">🍃</div>
+                    <p class="result-label">Predicted Class</p>
+                    <h3 id="predictionName">Plastic Bottle</h3>
+                    <p id="friendlyMessage" class="friendly-message"></p>
+
+                    <div class="confidence-panel">
+                        <div>
+                            <span>Confidence</span>
+                            <strong id="confidenceText">0%</strong>
+                        </div>
+                        <div class="confidence-track">
+                            <span id="confidenceBar"></span>
+                        </div>
+                    </div>
+
+                    <button id="okBtn" class="ok-button" type="button">OK</button>
+                </div>
+            </article>
+        </section>
+
+        <section class="bins-section" aria-label="Waste bins">
+            <div class="section-heading">
+                <h2>Colorful Sorting Bins</h2>
+                <p>The correct bin lights up after prediction.</p>
+            </div>
+
+            <div class="bins-grid">
+                <div class="bin paper-cardboard" data-bin="paper_cardboard">
+                    <div class="bin-lid"></div>
+                    <div class="bin-body"><span>📄</span></div>
+                    <strong>Paper/Cardboard</strong>
+                </div>
+                <div class="bin carton-brick" data-bin="carton_brick">
+                    <div class="bin-lid"></div>
+                    <div class="bin-body"><span>🥤</span></div>
+                    <strong>Carton Brick</strong>
+                </div>
+                <div class="bin glass" data-bin="glass">
+                    <div class="bin-lid"></div>
+                    <div class="bin-body"><span>🍾</span></div>
+                    <strong>Glass</strong>
+                </div>
+                <div class="bin household-waste" data-bin="household_waste">
+                    <div class="bin-lid"></div>
+                    <div class="bin-body"><span>🗑</span></div>
+                    <strong>Household Waste</strong>
+                </div>
+                <div class="bin metal-packaging" data-bin="metal_packaging">
+                    <div class="bin-lid"></div>
+                    <div class="bin-body"><span>🥫</span></div>
+                    <strong>Metal Packaging</strong>
+                </div>
+                <div class="bin plastic-bottle" data-bin="plastic_bottle">
+                    <div class="bin-lid"></div>
+                    <div class="bin-body"><span>🧴</span></div>
+                    <strong>Plastic Bottle</strong>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="flyCard" class="fly-card" aria-hidden="true"></div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

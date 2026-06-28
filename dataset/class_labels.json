@@ -1,0 +1,26 @@
+{
+  "carton_brick": {
+    "index": 0,
+    "display_name": "Carton Brick"
+  },
+  "glass": {
+    "index": 1,
+    "display_name": "Glass"
+  },
+  "household_waste": {
+    "index": 2,
+    "display_name": "Household Waste"
+  },
+  "metal_packaging": {
+    "index": 3,
+    "display_name": "Metal Packaging"
+  },
+  "paper_cardboard": {
+    "index": 4,
+    "display_name": "Paper/Cardboard"
+  },
+  "plastic_bottle": {
+    "index": 5,
+    "display_name": "Plastic Bottle"
+  }
+}

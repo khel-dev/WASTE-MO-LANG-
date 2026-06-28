@@ -1,0 +1,32 @@
+Balanced dataset preparation summary
+
+Source: C:\Users\Queljayver\Desktop\WASTE CLASSIFIER -CNN\dataset\1024+
+Image size: 224x224
+Seed: 42
+
+TRAIN
+  carton_brick: 848
+  glass: 848
+  household_waste: 848
+  metal_packaging: 848
+  paper_cardboard: 848
+  plastic_bottle: 848
+  total: 5088
+
+VALIDATION
+  carton_brick: 106
+  glass: 106
+  household_waste: 106
+  metal_packaging: 106
+  paper_cardboard: 106
+  plastic_bottle: 106
+  total: 636
+
+TEST
+  carton_brick: 106
+  glass: 106
+  household_waste: 106
+  metal_packaging: 106
+  paper_cardboard: 106
+  plastic_bottle: 106
+  total: 636

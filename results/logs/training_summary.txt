@@ -1,0 +1,7 @@
+Garbage classification training summary
+
+Model: MobileNetV2 transfer learning
+Final model: model/waste_classifier.keras
+Test accuracy: 97.17%
+Target accuracy: 80.00%
+Status: PASSED
