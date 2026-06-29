@@ -7,9 +7,8 @@
     "paper_cardboard",
     "plastic_bottle"
   ],
-  "test_loss": 0.08116421848535538,
-  "test_accuracy": 0.9716981053352356,
+  "test_loss": 0.0836072489619255,
+  "test_accuracy": 0.9685534834861755,
   "target_accuracy": 0.8,
-  "passed_target": true,
-  "note": "Best checkpoint was evaluated after the long training run timed out before final cleanup."
+  "passed_target": true
 }

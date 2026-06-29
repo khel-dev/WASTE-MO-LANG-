@@ -91,8 +91,8 @@ h2 {
 }
 
 .logo-mark {
-    width: 42px;
-    height: 42px;
+    width: 50px;
+    height: 50px;
     flex: 0 0 auto;
     object-fit: cover;
     border: 0.5px solid var(--gray-200);
@@ -365,6 +365,23 @@ h2 {
     background: var(--green-pale);
 }
 
+.result-image-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border: 0.5px solid var(--green-border);
+    border-radius: 10px;
+    background: var(--gray-0);
+}
+
+.result-image-wrap img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+}
+
 .result-card.is-visible {
     animation: reveal 0.3s ease both;
 }
@@ -566,8 +583,13 @@ h2 {
 }
 
 .bin-card:hover .bin-lid,
-.bin-card.active .bin-lid {
+.bin-card.active .bin-lid,
+.bin-card.receiving .bin-lid {
     transform: rotate(-14deg) translate(-6px, -6px);
+}
+
+.bin-card.receiving {
+    transform: translateY(-6px) scale(1.02);
 }
 
 .bin-card.active p {
@@ -607,6 +629,93 @@ h2 {
 
 .is-hidden {
     display: none;
+}
+
+.flying-image {
+    position: fixed;
+    z-index: 100;
+    display: none;
+    overflow: hidden;
+    border-radius: 12px;
+    background-position: center;
+    background-size: cover;
+    pointer-events: none;
+    transition: transform 0.82s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.82s ease;
+}
+
+.flying-image.is-moving {
+    opacity: 0.08;
+}
+
+.bin-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(26, 26, 24, 0.34);
+}
+
+.bin-modal.is-hidden {
+    display: none;
+}
+
+.bin-modal-panel {
+    width: min(520px, 100%);
+    max-height: min(620px, calc(100vh - 2rem));
+    overflow: auto;
+    padding: 1.25rem;
+    border: 0.5px solid var(--gray-200);
+    border-radius: 14px;
+    background: var(--gray-0);
+}
+
+.bin-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.bin-modal-header h2 {
+    margin-bottom: 0;
+    font-size: 22px;
+}
+
+.bin-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+}
+
+.gallery-item {
+    overflow: hidden;
+    border: 0.5px solid var(--gray-200);
+    border-radius: 10px;
+    background: var(--gray-50);
+}
+
+.gallery-item img {
+    width: 100%;
+    aspect-ratio: 1;
+    display: block;
+    object-fit: cover;
+}
+
+.gallery-item span {
+    display: block;
+    padding: 0.45rem;
+    color: var(--gray-400);
+    font-size: 11px;
+    text-align: center;
+}
+
+.empty-bin-message {
+    margin-bottom: 0;
+    color: var(--gray-400);
+    font-size: 13px;
 }
 
 @keyframes spin {
@@ -666,5 +775,9 @@ h2 {
 
     .trash-bin {
         transform: scale(0.92);
+    }
+
+    .bin-gallery {
+        grid-template-columns: repeat(2, 1fr);
     }
 }

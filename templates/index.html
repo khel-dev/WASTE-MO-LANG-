@@ -9,7 +9,7 @@
 <body>
     <nav class="topbar">
         <div class="brand">
-            <img class="logo-mark" src="{{ url_for('static', filename='images/bago_logo.png') }}" alt="Waste Mo Lang logo">
+            <img class="logo-mark" src="{{ url_for('static', filename='images/logo_sure.png') }}" alt="Waste Mo Lang logo">
             <span>
                 <strong>Waste Mo Lang!</strong>
                 <small>Smart waste classifier</small>
@@ -69,6 +69,10 @@
             </div>
 
             <article id="resultCard" class="result-card is-hidden">
+                <div class="result-image-wrap">
+                    <img id="resultImage" alt="Classified waste image">
+                </div>
+
                 <div class="result-top">
                     <div>
                         <p class="result-label">Classified as</p>
@@ -90,7 +94,7 @@
             <section class="bins-section" aria-label="Waste categories">
                 <p class="section-label">Waste categories</p>
                 <div class="bins-grid">
-                    <article class="bin-card bin-plastic" data-bin="plastic_bottle">
+                    <article class="bin-card bin-plastic" data-bin="plastic_bottle" role="button" tabindex="0">
                         <div class="trash-bin" aria-hidden="true">
                             <span class="bin-handle"></span>
                             <span class="bin-lid"></span>
@@ -106,7 +110,7 @@
                         <p>Plastic bottle</p>
                     </article>
 
-                    <article class="bin-card bin-carton" data-bin="carton_brick">
+                    <article class="bin-card bin-carton" data-bin="carton_brick" role="button" tabindex="0">
                         <div class="trash-bin" aria-hidden="true">
                             <span class="bin-handle"></span>
                             <span class="bin-lid"></span>
@@ -122,7 +126,7 @@
                         <p>Carton brick</p>
                     </article>
 
-                    <article class="bin-card bin-metal" data-bin="metal_packaging">
+                    <article class="bin-card bin-metal" data-bin="metal_packaging" role="button" tabindex="0">
                         <div class="trash-bin" aria-hidden="true">
                             <span class="bin-handle"></span>
                             <span class="bin-lid"></span>
@@ -138,7 +142,7 @@
                         <p>Metal packaging</p>
                     </article>
 
-                    <article class="bin-card bin-household" data-bin="household_waste">
+                    <article class="bin-card bin-household" data-bin="household_waste" role="button" tabindex="0">
                         <div class="trash-bin" aria-hidden="true">
                             <span class="bin-handle"></span>
                             <span class="bin-lid"></span>
@@ -154,7 +158,7 @@
                         <p>Household waste</p>
                     </article>
 
-                    <article class="bin-card bin-paper" data-bin="paper_cardboard">
+                    <article class="bin-card bin-paper" data-bin="paper_cardboard" role="button" tabindex="0">
                         <div class="trash-bin" aria-hidden="true">
                             <span class="bin-handle"></span>
                             <span class="bin-lid"></span>
@@ -170,7 +174,7 @@
                         <p>Paper/cardboard</p>
                     </article>
 
-                    <article class="bin-card bin-glass" data-bin="glass">
+                    <article class="bin-card bin-glass" data-bin="glass" role="button" tabindex="0">
                         <div class="trash-bin" aria-hidden="true">
                             <span class="bin-handle"></span>
                             <span class="bin-lid"></span>
@@ -189,6 +193,26 @@
             </section>
         </section>
     </main>
+
+    <div id="flyingImage" class="flying-image" aria-hidden="true"></div>
+
+    <div id="binModal" class="bin-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="binModalTitle">
+        <div class="bin-modal-panel">
+            <div class="bin-modal-header">
+                <div>
+                    <p class="result-label">Inside this bin</p>
+                    <h2 id="binModalTitle">Plastic bottle</h2>
+                </div>
+                <button id="closeBinModal" class="icon-button" type="button" aria-label="Close bin gallery">
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                        <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                </button>
+            </div>
+            <div id="binGallery" class="bin-gallery"></div>
+            <p id="emptyBinMessage" class="empty-bin-message">No images have been placed here yet.</p>
+        </div>
+    </div>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>

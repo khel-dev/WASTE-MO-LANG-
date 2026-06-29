@@ -23,6 +23,15 @@ const state = {
     previewUrl: "",
 };
 
+const sortedItems = {
+    plastic_bottle: [],
+    carton_brick: [],
+    metal_packaging: [],
+    household_waste: [],
+    paper_cardboard: [],
+    glass: [],
+};
+
 const uploadForm = document.querySelector("#uploadForm");
 const uploadArea = document.querySelector("#uploadArea");
 const fileInput = document.querySelector("#fileInput");
@@ -38,11 +47,18 @@ const errorCard = document.querySelector("#errorCard");
 const errorText = document.querySelector("#errorText");
 const resultCard = document.querySelector("#resultCard");
 const resultName = document.querySelector("#resultName");
+const resultImage = document.querySelector("#resultImage");
 const confidencePill = document.querySelector("#confidencePill");
 const confidenceFill = document.querySelector("#confidenceFill");
 const tipText = document.querySelector("#tipText");
 const resetButton = document.querySelector("#resetButton");
 const binCards = document.querySelectorAll(".bin-card");
+const flyingImage = document.querySelector("#flyingImage");
+const binModal = document.querySelector("#binModal");
+const binModalTitle = document.querySelector("#binModalTitle");
+const binGallery = document.querySelector("#binGallery");
+const emptyBinMessage = document.querySelector("#emptyBinMessage");
+const closeBinModal = document.querySelector("#closeBinModal");
 
 function formatFileSize(bytes) {
     if (bytes < 1024 * 1024) {
@@ -146,6 +162,7 @@ function renderResult(prediction) {
         prediction.confidence_percent ?? Math.round(Number(prediction.confidence || 0) * 100)
     );
 
+    resultImage.src = state.previewUrl;
     resultName.textContent = prediction.display_name || labels[predictionKey] || "Unknown";
     confidencePill.textContent = `${percent}% confident`;
     tipText.textContent = tips[predictionKey] || "Dispose of this item based on your local waste rules.";
@@ -153,6 +170,111 @@ function renderResult(prediction) {
     resultCard.classList.add("is-visible");
     animateConfidenceBar(percent);
     resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function storeCurrentItem() {
+    if (!state.prediction || !state.previewUrl) {
+        return;
+    }
+
+    const predictionKey = state.prediction.prediction;
+    const percent = Number(
+        state.prediction.confidence_percent ?? Math.round(Number(state.prediction.confidence || 0) * 100)
+    );
+
+    sortedItems[predictionKey].push({
+        imageUrl: state.previewUrl,
+        label: state.prediction.display_name || labels[predictionKey] || "Unknown",
+        confidence: percent,
+    });
+}
+
+function resetAfterAnimation() {
+    state.previewUrl = "";
+    fileInput.value = "";
+    setState({
+        status: "empty",
+        file: null,
+        prediction: null,
+        previewUrl: "",
+    });
+}
+
+function animateImageIntoBin() {
+    if (!state.prediction || !state.previewUrl) {
+        resetState();
+        return;
+    }
+
+    const predictionKey = state.prediction.prediction;
+    const targetBin = document.querySelector(`[data-bin="${predictionKey}"]`);
+    const targetBody = targetBin?.querySelector(".bin-body");
+
+    if (!targetBin || !targetBody) {
+        storeCurrentItem();
+        resetAfterAnimation();
+        return;
+    }
+
+    const imageBox = resultImage.getBoundingClientRect();
+    const binBox = targetBody.getBoundingClientRect();
+    const startX = imageBox.left;
+    const startY = imageBox.top;
+    const endX = binBox.left + binBox.width / 2 - imageBox.width / 2;
+    const endY = binBox.top + binBox.height / 2 - imageBox.height / 2;
+
+    storeCurrentItem();
+    targetBin.classList.add("receiving");
+
+    flyingImage.style.display = "block";
+    flyingImage.style.left = `${startX}px`;
+    flyingImage.style.top = `${startY}px`;
+    flyingImage.style.width = `${imageBox.width}px`;
+    flyingImage.style.height = `${imageBox.height}px`;
+    flyingImage.style.backgroundImage = `url("${state.previewUrl}")`;
+    flyingImage.style.transform = "translate(0, 0) scale(1) rotate(0deg)";
+    flyingImage.classList.remove("is-moving");
+
+    requestAnimationFrame(() => {
+        flyingImage.classList.add("is-moving");
+        flyingImage.style.transform = `translate(${endX - startX}px, ${endY - startY}px) scale(0.12) rotate(18deg)`;
+    });
+
+    setTimeout(() => {
+        flyingImage.style.display = "none";
+        flyingImage.style.backgroundImage = "";
+        targetBin.classList.remove("receiving");
+        resetAfterAnimation();
+    }, 880);
+}
+
+function openBinGallery(binKey) {
+    const items = sortedItems[binKey] || [];
+
+    binModalTitle.textContent = labels[binKey] || "Waste bin";
+    binGallery.innerHTML = "";
+    emptyBinMessage.classList.toggle("is-hidden", items.length > 0);
+
+    items.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "gallery-item";
+
+        const image = document.createElement("img");
+        image.src = item.imageUrl;
+        image.alt = item.label;
+
+        const caption = document.createElement("span");
+        caption.textContent = `${item.confidence}% confident`;
+
+        card.append(image, caption);
+        binGallery.appendChild(card);
+    });
+
+    binModal.classList.remove("is-hidden");
+}
+
+function closeGallery() {
+    binModal.classList.add("is-hidden");
 }
 
 function render() {
@@ -269,6 +391,25 @@ uploadForm.addEventListener("submit", (event) => {
 });
 
 removeButton.addEventListener("click", resetState);
-resetButton.addEventListener("click", resetState);
+resetButton.addEventListener("click", animateImageIntoBin);
+closeBinModal.addEventListener("click", closeGallery);
+binModal.addEventListener("click", (event) => {
+    if (event.target === binModal) {
+        closeGallery();
+    }
+});
+
+binCards.forEach((card) => {
+    card.addEventListener("click", () => {
+        openBinGallery(card.dataset.bin);
+    });
+
+    card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openBinGallery(card.dataset.bin);
+        }
+    });
+});
 
 render();
