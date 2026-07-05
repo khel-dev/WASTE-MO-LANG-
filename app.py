@@ -36,12 +36,16 @@ def predict():
 
     return jsonify(
         {
+            "success": prediction["success"],
+            "is_valid_waste": prediction["is_valid_waste"],
+            "message": prediction.get("message", ""),
             "prediction": prediction["class_name"],
             "display_name": prediction["display_name"],
             "confidence": prediction["confidence"],
             "confidence_percent": prediction["confidence_percent"],
             "image_url": f"/static/uploads/{image_path.name}",
             "probabilities": prediction["probabilities"],
+            "validation": prediction["validation"],
         }
     )
 

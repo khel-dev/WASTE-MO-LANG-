@@ -16,6 +16,9 @@ const tips = {
     glass: "Glass is endlessly recyclable! Rinse and bring to a glass bank near you.",
 };
 
+const unsupportedTip =
+    "Upload a clear image of plastic bottle, carton brick, metal packaging, household waste, paper/cardboard, or glass.";
+
 const state = {
     status: "empty",
     file: null,
@@ -163,6 +166,19 @@ function renderResult(prediction) {
     );
 
     resultImage.src = state.previewUrl;
+    resultCard.classList.toggle("invalid-result", !prediction.is_valid_waste);
+
+    if (!prediction.is_valid_waste) {
+        resultName.textContent = "Unsupported or uncertain image";
+        confidencePill.textContent = "Not classified";
+        tipText.textContent = prediction.message || unsupportedTip;
+        updateBins(null);
+        confidenceFill.style.width = "0%";
+        resultCard.classList.add("is-visible");
+        resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+    }
+
     resultName.textContent = prediction.display_name || labels[predictionKey] || "Unknown";
     confidencePill.textContent = `${percent}% confident`;
     tipText.textContent = tips[predictionKey] || "Dispose of this item based on your local waste rules.";
@@ -173,7 +189,7 @@ function renderResult(prediction) {
 }
 
 function storeCurrentItem() {
-    if (!state.prediction || !state.previewUrl) {
+    if (!state.prediction || !state.previewUrl || !state.prediction.is_valid_waste) {
         return;
     }
 
@@ -202,6 +218,11 @@ function resetAfterAnimation() {
 
 function animateImageIntoBin() {
     if (!state.prediction || !state.previewUrl) {
+        resetState();
+        return;
+    }
+
+    if (!state.prediction.is_valid_waste) {
         resetState();
         return;
     }

@@ -365,6 +365,11 @@ h2 {
     background: var(--green-pale);
 }
 
+.result-card.invalid-result {
+    border-color: var(--red-border);
+    background: var(--red-pale);
+}
+
 .result-image-wrap {
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -406,6 +411,21 @@ h2 {
     color: var(--gray-900);
     font-size: 22px;
     line-height: 1.25;
+}
+
+.result-card.invalid-result .result-label,
+.result-card.invalid-result .tip-text,
+.result-card.invalid-result .confidence-pill {
+    color: var(--red-text);
+}
+
+.result-card.invalid-result .confidence-pill {
+    border-color: var(--red-border);
+    background: var(--red-pale);
+}
+
+.result-card.invalid-result hr {
+    border-top-color: var(--red-border);
 }
 
 .confidence-pill {
